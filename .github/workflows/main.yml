@@ -9,8 +9,14 @@ jobs:
         with: { distribution: temurin, java-version: 17 }
       - uses: gradle/actions/setup-gradle@v4
         with: { gradle-version: '8.7' }
-      - run: gradle assembleDebug
+      - name: Encontrar o projeto
+        run: |
+          if [ ! -f settings.gradle ] && ls *.zip >/dev/null 2>&1; then unzip -o '*.zip'; fi
+          F=$(find . -name settings.gradle | head -n1)
+          if [ -z "$F" ]; then echo "Projeto nao encontrado. Arquivos:"; ls -R; exit 1; fi
+          echo "DIR=$(dirname "$F")" >> "$GITHUB_ENV"
+      - run: gradle -p "$DIR" assembleDebug
       - uses: actions/upload-artifact@v4
         with:
           name: Android3Tablet-apk
-          path: app/build/outputs/apk/debug/app-debug.apk
+          path: '**/app-debug.apk'
